@@ -201,9 +201,13 @@ async fn dispatch(cli: Cli) -> anyhow::Result<ExitCode> {
             if let Some(want) = args.device.as_deref() {
                 let ios_devices = skyphone::ios::discover_all_devices().await;
                 if let Some(dev) = ios_devices.into_iter().find(|d| d.udid == want) {
+                    let wda_url = args
+                        .wda_url
+                        .clone()
+                        .unwrap_or_else(skyphone::ios::discovery::default_wda_url);
                     let adapter = skyphone::ios::IosAdapter::for_device(
                         dev,
-                        std::sync::Arc::new(skyphone::ios::CliIosTransport::from_env()),
+                        std::sync::Arc::new(skyphone::ios::CliIosTransport::new(wda_url, "")),
                     );
                     let msg =
                         skyphone::adapter::DeviceAdapter::launch_app(&adapter, &args.app).await?;

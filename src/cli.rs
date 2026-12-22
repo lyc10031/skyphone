@@ -76,6 +76,10 @@ pub struct OpenArgs {
     /// Device serial (auto-selected when exactly one device is online)
     #[arg(long, short = 'd', visible_short_alias = 's')]
     pub device: Option<String>,
+
+    /// WebDriverAgent HTTP base URL for iOS control (defaults to SKYPHONE_WDA_URL or http://127.0.0.1:8100)
+    #[arg(long, env = "SKYPHONE_WDA_URL", hide_env_values = true)]
+    pub wda_url: Option<String>,
 }
 
 #[derive(Debug, clap::Args)]
@@ -1012,6 +1016,21 @@ mod phase2_tests {
         let cli =
             Cli::try_parse_from(["skyphone", "open", "微信", "--device", "usb-device-1"]).unwrap();
         assert!(matches!(cli.command, Command::Open(OpenArgs { app, .. }) if app == "微信"));
+
+        let cli = Cli::try_parse_from([
+            "skyphone",
+            "open",
+            "settings",
+            "--device",
+            "00008140-000909A63484801C",
+            "--wda-url",
+            "http://10.209.25.15:8100",
+        ])
+        .unwrap();
+        assert!(matches!(
+            cli.command,
+            Command::Open(OpenArgs { wda_url: Some(url), .. }) if url == "http://10.209.25.15:8100"
+        ));
 
         let cli = Cli::try_parse_from([
             "skyphone",
